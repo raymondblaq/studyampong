@@ -1,0 +1,1676 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf8f5" />
+    <title>Stanford CS — Self-Study Roadmap</title>
+    <meta name="description" content="A deliberate path through Stanford's CS curriculum. Track your progress, resource by resource." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ["Inter Tight", "Inter", "system-ui", "sans-serif"],
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "SF Mono", "ui-monospace", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        /* Canvas — warm off-white, not clinical */
+        --canvas: #faf8f5;
+        --canvas-raised: #f5f2ec;
+        --surface: #ffffff;
+
+        /* Ink — warm near-black, never pure */
+        --ink-primary: #1a1816;
+        --ink-secondary: #57524b;
+        --ink-tertiary: #8a8278;
+        --ink-quaternary: #b8b0a3;
+
+        /* Hairlines — soft, warm */
+        --hairline: rgba(26, 24, 22, 0.08);
+        --hairline-strong: rgba(26, 24, 22, 0.14);
+
+        /* Role colors */
+        --action: #2d4ad6; /* cobalt */
+        --action-hover: #2540bd;
+        --action-soft: rgba(45, 74, 214, 0.08);
+
+        --success: #4a8a55; /* calm green, only for completion */
+        --success-soft: rgba(74, 138, 85, 0.1);
+
+        --attention: #d9a441; /* muted amber */
+        --attention-soft: rgba(217, 164, 65, 0.12);
+
+        --failure: #c8624c; /* desaturated terracotta */
+        --failure-soft: rgba(200, 98, 76, 0.1);
+      }
+
+      * {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      html,
+      body {
+        background: var(--canvas);
+        color: var(--ink-primary);
+        font-family: "Inter", system-ui, sans-serif;
+        font-feature-settings: "ss01", "cv11";
+      }
+
+      /* Typography scale — exactly four sizes */
+      .t-display {
+        font-family: "Inter Tight", "Inter", sans-serif;
+        font-size: clamp(32px, 4.2vw, 40px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+      }
+      .t-title {
+        font-size: 17px;
+        line-height: 1.35;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .t-body {
+        font-size: 14px;
+        line-height: 1.55;
+        font-weight: 400;
+      }
+      .t-caption {
+        font-size: 11px;
+        line-height: 1.2;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .t-mono {
+        font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+        font-size: 12px;
+        letter-spacing: -0.01em;
+      }
+
+      /* Segmented control — iOS 17 style */
+      .seg {
+        display: inline-flex;
+        background: var(--canvas-raised);
+        border-radius: 10px;
+        padding: 3px;
+        position: relative;
+      }
+      .seg button {
+        position: relative;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        border-radius: 7px;
+        transition:
+          color 180ms ease,
+          background 180ms ease;
+        z-index: 1;
+        white-space: nowrap;
+      }
+      .seg button[aria-selected="true"] {
+        color: var(--ink-primary);
+        background: var(--surface);
+        box-shadow:
+          inset 0 0 0 0.5px rgba(26, 24, 22, 0.08),
+          0 1px 2px rgba(26, 24, 22, 0.04),
+          0 0.5px 0.5px rgba(26, 24, 22, 0.06);
+      }
+      .seg button:hover:not([aria-selected="true"]) {
+        color: var(--ink-primary);
+      }
+
+      /* Hairline progress */
+      .hairline {
+        height: 1px;
+        background: var(--hairline);
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+      .hairline-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        background: var(--ink-primary);
+        transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .hairline-fill.success {
+        background: var(--success);
+      }
+      .hairline-fill.attention {
+        background: var(--attention);
+      }
+      .hairline-fill.failure {
+        background: var(--failure);
+      }
+
+      /* Nav link */
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-size: 13.5px;
+        color: var(--ink-secondary);
+        transition:
+          background 140ms ease,
+          color 140ms ease;
+        cursor: pointer;
+        user-select: none;
+      }
+      .nav-link:hover {
+        background: var(--canvas-raised);
+        color: var(--ink-primary);
+      }
+      .nav-link.active {
+        background: var(--surface);
+        color: var(--ink-primary);
+        box-shadow: inset 0 0 0 0.5px var(--hairline);
+      }
+      .nav-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--ink-tertiary);
+        min-width: 18px;
+      }
+      .nav-link.active .nav-num {
+        color: var(--action);
+      }
+
+      /* Checkbox — minimal, musical */
+      .check {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--surface);
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 140ms ease;
+      }
+      .check:hover {
+        border-color: var(--ink-tertiary);
+      }
+      .check.checked {
+        background: var(--success);
+        border-color: var(--success);
+      }
+      .check.checked svg {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .check svg {
+        width: 10px;
+        height: 10px;
+        color: white;
+        opacity: 0;
+        transform: scale(0.7);
+        transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Row */
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--hairline);
+        cursor: pointer;
+        transition: opacity 180ms ease;
+      }
+      .row:last-child {
+        border-bottom: none;
+      }
+      .row-glyph {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--ink-tertiary);
+        min-width: 36px;
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: var(--canvas-raised);
+        text-align: center;
+        letter-spacing: 0;
+      }
+      .row.completed .row-title {
+        color: var(--ink-tertiary);
+      }
+      .row-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-primary);
+        line-height: 1.35;
+      }
+      .row-meta {
+        font-size: 12px;
+        color: var(--ink-tertiary);
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* Status hairline under row content */
+      .row-progress {
+        height: 1px;
+        background: var(--hairline);
+        margin-top: 6px;
+        position: relative;
+        overflow: hidden;
+      }
+      .row-progress-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        transition: width 300ms ease;
+      }
+      .row-progress-fill.done {
+        background: var(--success);
+      }
+      .row-progress-fill.active {
+        background: var(--action);
+      }
+      .row-progress-fill.pending {
+        background: var(--ink-quaternary);
+      }
+
+      /* Chip */
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      .chip-success {
+        color: var(--success);
+        background: var(--success-soft);
+      }
+      .chip-attention {
+        color: #a87d28;
+        background: var(--attention-soft);
+      }
+      .chip-action {
+        color: var(--action);
+        background: var(--action-soft);
+      }
+      .chip-neutral {
+        color: var(--ink-secondary);
+        background: var(--canvas-raised);
+      }
+
+      /* Button */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 140ms ease;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--action);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: var(--action-hover);
+      }
+      .btn-ghost {
+        color: var(--ink-secondary);
+      }
+      .btn-ghost:hover {
+        color: var(--ink-primary);
+        background: var(--canvas-raised);
+      }
+
+      /* Link */
+      a.link {
+        color: var(--action);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: border-color 140ms ease;
+      }
+      a.link:hover {
+        border-bottom-color: var(--action);
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--hairline-strong);
+        border-radius: 5px;
+        border: 2px solid var(--canvas);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--ink-quaternary);
+      }
+
+      /* Subtle fade on view change */
+      .view-enter {
+        animation: fadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Tier pip */
+      .pip {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ink-quaternary);
+        display: inline-block;
+      }
+      .pip.done {
+        background: var(--success);
+      }
+      .pip.active {
+        background: var(--action);
+      }
+
+      /* Mobile */
+      @media (max-width: 880px) {
+        .sidebar {
+          display: none;
+        }
+        .main-col {
+          padding-left: 20px !important;
+          padding-right: 20px !important;
+        }
+      }
+
+      /* Disclosure */
+      details > summary {
+        list-style: none;
+        cursor: pointer;
+      }
+      details > summary::-webkit-details-marker {
+        display: none;
+      }
+      details[open] .chevron {
+        transform: rotate(90deg);
+      }
+      .chevron {
+        transition: transform 180ms ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script type="module">
+      // ——————————————————————————————————————————————————————————
+      // DATA
+      // ——————————————————————————————————————————————————————————
+      const ROADMAP = [
+        {
+          id: "t0",
+          num: "00",
+          title: "Prerequisites",
+          tagline: "Before the real curriculum",
+          duration: "1–3 months",
+          summary:
+            "The math and first language you need before starting. Skip only if you already have these.",
+          sections: [
+            {
+              id: "t0-math",
+              title: "Math foundations",
+              items: [
+                {
+                  id: "t0-math-1",
+                  type: "topic",
+                  title: "Pre-calculus & basic algebra fluency",
+                  note: "Khan Academy is perfect for this.",
+                  link: "https://www.khanacademy.org/math/precalculus",
+                },
+                {
+                  id: "t0-math-2",
+                  type: "topic",
+                  title: "Mathematical notation comfort",
+                  note: "Σ, ∀, ∃, set notation — you should read these without stumbling.",
+                },
+              ],
+            },
+            {
+              id: "t0-python",
+              title: "A first programming language",
+              items: [
+                {
+                  id: "t0-py-1",
+                  type: "course",
+                  title: "CS106A — Programming Methodology",
+                  note: "Stanford's actual intro course, materials online.",
+                  link: "https://web.stanford.edu/class/cs106a/",
+                },
+                {
+                  id: "t0-py-2",
+                  type: "book",
+                  title: "Python Crash Course",
+                  note: "Eric Matthes.",
+                },
+                {
+                  id: "t0-py-3",
+                  type: "book",
+                  title: "Automate the Boring Stuff with Python",
+                  note: "Free, online.",
+                  link: "https://automatetheboringstuff.com/",
+                },
+                {
+                  id: "t0-py-4",
+                  type: "project",
+                  title: "Write a 200-line Python program",
+                  note: "A web scraper, small game, or file organizer — without looking up basic syntax.",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "t1",
+          num: "01",
+          title: "Core Foundations",
+          tagline: "The non-negotiable middle of the degree",
+          duration: "6–9 months",
+          summary:
+            "Stanford's freshman/sophomore CS core: CS106B, CS103, CS107, CS109, CS161.",
+          sections: [
+            {
+              id: "t1-106b",
+              title: "CS106B — Programming Abstractions",
+              note: "C++, recursion, data structures, higher-level problem thinking.",
+              items: [
+                {
+                  id: "t1-106b-1",
+                  type: "course",
+                  title: "CS106B course site",
+                  note: "All lectures, assignments, textbook online.",
+                  link: "https://cs106b.stanford.edu/",
+                },
+                {
+                  id: "t1-106b-2",
+                  type: "book",
+                  title: "Programming Abstractions in C++",
+                  note: "Eric Roberts. Free PDF on the course site.",
+                },
+                {
+                  id: "t1-106b-3",
+                  type: "project",
+                  title: "Complete every assignment",
+                  note: "They are the course.",
+                },
+              ],
+            },
+            {
+              id: "t1-103",
+              title: "CS103 — Mathematical Foundations of Computing",
+              note: "Discrete math, proofs, formal languages, computability. Separates coders from computer scientists.",
+              items: [
+                {
+                  id: "t1-103-1",
+                  type: "course",
+                  title: "CS103 course site",
+                  note: "Lecture notes are exceptional.",
+                  link: "https://web.stanford.edu/class/cs103/",
+                },
+                {
+                  id: "t1-103-2",
+                  type: "book",
+                  title: "Mathematics for Computer Science",
+                  note: "Lehman / Leighton / Meyer. Free MIT textbook.",
+                },
+                {
+                  id: "t1-103-3",
+                  type: "project",
+                  title: "Proof-writing exercises by hand",
+                  note: "Don't skip. This is the whole point.",
+                },
+              ],
+            },
+            {
+              id: "t1-107",
+              title: "CS107 — Computer Organization & Systems",
+              note: "C, memory, assembly, how computers actually work. The single most important course for becoming a real engineer.",
+              items: [
+                {
+                  id: "t1-107-1",
+                  type: "course",
+                  title: "CS107 course site",
+                  link: "https://web.stanford.edu/class/cs107/",
+                },
+                {
+                  id: "t1-107-2",
+                  type: "book",
+                  title: "Computer Systems: A Programmer's Perspective",
+                  note: "Bryant & O'Hallaron. Widely considered the best CS book ever written. Chapters 1–6 minimum, ideally 1–9.",
+                },
+                {
+                  id: "t1-107-3",
+                  type: "project",
+                  title: "CMU Labs — Bomb Lab, Data Lab, Shell Lab, Malloc Lab",
+                  note: "Legendary for a reason.",
+                },
+              ],
+            },
+            {
+              id: "t1-109",
+              title: "CS109 — Probability for Computer Scientists",
+              note: "The language of modern CS — ML, algorithms, systems.",
+              items: [
+                {
+                  id: "t1-109-1",
+                  type: "course",
+                  title: "CS109 course site",
+                  note: "Has its own free textbook online.",
+                  link: "https://web.stanford.edu/class/cs109/",
+                },
+                {
+                  id: "t1-109-2",
+                  type: "book",
+                  title: "Introduction to Probability",
+                  note: "Blitzstein & Hwang — Harvard Stat 110.",
+                },
+                {
+                  id: "t1-109-3",
+                  type: "video",
+                  title: "Harvard Stat 110 lectures",
+                  link: "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo",
+                },
+              ],
+            },
+            {
+              id: "t1-161",
+              title: "CS161 — Algorithms & Data Structures",
+              note: "The course Stanford alumni consistently rank as the most useful.",
+              items: [
+                {
+                  id: "t1-161-1",
+                  type: "course",
+                  title: "CS161 course site",
+                  link: "https://web.stanford.edu/class/cs161/",
+                },
+                {
+                  id: "t1-161-2",
+                  type: "book",
+                  title: "Algorithms by Jeff Erickson",
+                  note: "Free PDF, excellent and modern.",
+                },
+                {
+                  id: "t1-161-3",
+                  type: "book",
+                  title: "Introduction to Algorithms (CLRS)",
+                  note: "The canonical reference.",
+                },
+                {
+                  id: "t1-161-4",
+                  type: "video",
+                  title: "Tim Roughgarden's algorithm specialization",
+                  note: "The CS161 professor teaching the course on Coursera.",
+                },
+                {
+                  id: "t1-161-5",
+                  type: "project",
+                  title: "LeetCode Medium — understand patterns, don't grind",
+                },
+              ],
+            },
+            {
+              id: "t1-exit",
+              title: "Exit project",
+              note: "Something non-trivial that uses all of this.",
+              items: [
+                {
+                  id: "t1-exit-1",
+                  type: "project",
+                  title: "Build a mini database, toy compiler, or simulation",
+                  note: "Something you'd be proud to put on a resume.",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "t2",
+          num: "02",
+          title: "Systems",
+          tagline: "From can-code to understand-the-machine",
+          duration: "6–9 months",
+          summary:
+            "Stanford's Systems track: CS110/111, CS140, CS143, CS144, CS145.",
+          sections: [
+            {
+              id: "t2-110",
+              title: "CS110 — Principles of Computer Systems",
+              note: "Concurrency, networking basics, distributed systems intro.",
+              items: [
+                {
+                  id: "t2-110-1",
+                  type: "course",
+                  title: "CS110 course site",
+                  link: "https://web.stanford.edu/class/cs110/",
+                },
+              ],
+            },
+            {
+              id: "t2-140",
+              title: "CS140 — Operating Systems",
+              note: "Threads, virtual memory, file systems, synchronization.",
+              items: [
+                {
+                  id: "t2-140-1",
+                  type: "course",
+                  title: "CS140 course site",
+                  note: "Stanford's Pintos project is famous.",
+                  link: "https://cs140.stanford.edu/",
+                },
+                {
+                  id: "t2-140-2",
+                  type: "book",
+                  title: "Operating Systems: Three Easy Pieces (OSTEP)",
+                  note: "Remzi Arpaci-Dusseau. Free, online, best OS book for self-learners.",
+                },
+                {
+                  id: "t2-140-3",
+                  type: "course",
+                  title: "MIT 6.1810 — alternative",
+                  note: "Arguably even better than Stanford's, fully free.",
+                  link: "https://pdos.csail.mit.edu/6.1810/",
+                },
+                {
+                  id: "t2-140-4",
+                  type: "project",
+                  title: "Pintos or xv6 labs",
+                  note: "Build an OS to understand one.",
+                },
+              ],
+            },
+            {
+              id: "t2-144",
+              title: "CS144 — Computer Networking",
+              note: "The internet from Ethernet frames up through HTTP.",
+              items: [
+                {
+                  id: "t2-144-1",
+                  type: "course",
+                  title: "CS144 course site",
+                  note: "Build a working TCP implementation in C++. Life-changing.",
+                  link: "https://cs144.github.io/",
+                },
+                {
+                  id: "t2-144-2",
+                  type: "book",
+                  title: "Computer Networking: A Top-Down Approach",
+                  note: "Kurose & Ross.",
+                },
+              ],
+            },
+            {
+              id: "t2-145",
+              title: "CS145 — Databases",
+              items: [
+                {
+                  id: "t2-145-1",
+                  type: "course",
+                  title: "CS145 course site",
+                  link: "https://web.stanford.edu/class/cs145/",
+                },
+                {
+                  id: "t2-145-2",
+                  type: "book",
+                  title: "Database System Concepts",
+                  note: "Silberschatz — or Database Internals by Petrov.",
+                },
+                {
+                  id: "t2-145-3",
+                  type: "project",
+                  title: "Build a toy relational database from scratch",
+                  note: "Even a bad one teaches more than a year of using Postgres.",
+                },
+              ],
+            },
+            {
+              id: "t2-143",
+              title: "CS143 — Compilers",
+              note: "Will change how you think about programming languages forever.",
+              items: [
+                {
+                  id: "t2-143-1",
+                  type: "course",
+                  title: "CS143 course site",
+                  link: "https://web.stanford.edu/class/cs143/",
+                },
+                {
+                  id: "t2-143-2",
+                  type: "book",
+                  title: "Crafting Interpreters",
+                  note: "Gentler entry point.",
+                  link: "https://craftinginterpreters.com/",
+                },
+                {
+                  id: "t2-143-3",
+                  type: "project",
+                  title: "Build a compiler for a small language",
+                  note: "Non-negotiable.",
+                },
+              ],
+            },
+            {
+              id: "t2-exit",
+              title: "Exit project",
+              items: [
+                {
+                  id: "t2-exit-1",
+                  type: "project",
+                  title: "Systems-level project in Rust / C / Go",
+                  note: "Key-value store, HTTP server from scratch, distributed cache, toy Git clone, simple VM.",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "t3",
+          num: "03",
+          title: "Pick a Track",
+          tagline: "Your specialization",
+          duration: "6–12 months",
+          summary: "Stanford requires a track — you should too. Pick one, go deep.",
+          sections: [
+            {
+              id: "t3-ai",
+              title: "Track A — AI & Machine Learning",
+              items: [
+                {
+                  id: "t3-ai-1",
+                  type: "course",
+                  title: "CS221 — AI: Principles & Techniques",
+                  link: "https://stanford-cs221.github.io/",
+                },
+                {
+                  id: "t3-ai-2",
+                  type: "video",
+                  title: "CS229 — Machine Learning (Andrew Ng)",
+                  link: "https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU",
+                },
+                {
+                  id: "t3-ai-3",
+                  type: "video",
+                  title: "CS224N — NLP with Deep Learning",
+                  link: "https://www.youtube.com/playlist?list=PLoROMvodv4rOSH4v6133s9LFPRHjEmbmJ",
+                },
+                {
+                  id: "t3-ai-4",
+                  type: "course",
+                  title: "CS231N — Computer Vision",
+                  link: "http://cs231n.stanford.edu/",
+                },
+                {
+                  id: "t3-ai-5",
+                  type: "book",
+                  title: "Deep Learning",
+                  note: "Goodfellow, Bengio & Courville. Free online.",
+                },
+                {
+                  id: "t3-ai-6",
+                  type: "book",
+                  title: "The Hundred-Page Machine Learning Book",
+                },
+              ],
+            },
+            {
+              id: "t3-systems",
+              title: "Track B — Systems / Distributed Systems",
+              items: [
+                {
+                  id: "t3-sys-1",
+                  type: "course",
+                  title: "CS244B — Distributed Systems",
+                },
+                {
+                  id: "t3-sys-2",
+                  type: "book",
+                  title: "Designing Data-Intensive Applications",
+                  note: "Kleppmann, 2nd ed. The systems book every senior engineer should read.",
+                },
+                {
+                  id: "t3-sys-3",
+                  type: "course",
+                  title: "MIT 6.824 — Distributed Systems",
+                  note: "Arguably the best distributed systems course online.",
+                  link: "https://pdos.csail.mit.edu/6.824/",
+                },
+                {
+                  id: "t3-sys-4",
+                  type: "topic",
+                  title: "Classic papers",
+                  note: "MapReduce, GFS, Bigtable, Dynamo, Raft, Spanner.",
+                },
+              ],
+            },
+            {
+              id: "t3-theory",
+              title: "Track C — Theory",
+              items: [
+                {
+                  id: "t3-th-1",
+                  type: "course",
+                  title: "CS154 — Automata & Complexity",
+                },
+                {
+                  id: "t3-th-2",
+                  type: "course",
+                  title: "CS261 — Optimization & Algorithmic Paradigms",
+                },
+                {
+                  id: "t3-th-3",
+                  type: "book",
+                  title: "Introduction to the Theory of Computation",
+                  note: "Sipser.",
+                },
+                {
+                  id: "t3-th-4",
+                  type: "book",
+                  title: "Computational Complexity",
+                  note: "Arora & Barak.",
+                },
+              ],
+            },
+            {
+              id: "t3-hci",
+              title: "Track D — Human-Computer Interaction",
+              items: [
+                {
+                  id: "t3-hci-1",
+                  type: "course",
+                  title: "CS147 — Introduction to HCI Design",
+                },
+                {
+                  id: "t3-hci-2",
+                  type: "course",
+                  title: "CS247 — HCI Studio",
+                },
+                {
+                  id: "t3-hci-3",
+                  type: "book",
+                  title: "The Design of Everyday Things",
+                  note: "Norman.",
+                },
+              ],
+            },
+            {
+              id: "t3-sec",
+              title: "Track E — Security",
+              items: [
+                {
+                  id: "t3-sec-1",
+                  type: "course",
+                  title: "CS155 — Computer and Network Security",
+                  link: "https://cs155.stanford.edu/",
+                },
+                {
+                  id: "t3-sec-2",
+                  type: "project",
+                  title: "pwn.college or OverTheWire wargames",
+                  link: "https://pwn.college/",
+                },
+              ],
+            },
+            {
+              id: "t3-gfx",
+              title: "Track F — Graphics / Visual Computing",
+              items: [
+                {
+                  id: "t3-gfx-1",
+                  type: "course",
+                  title: "CS148 — Intro to Graphics",
+                },
+                {
+                  id: "t3-gfx-2",
+                  type: "course",
+                  title: "CS248A — Interactive Computer Graphics",
+                },
+                {
+                  id: "t3-gfx-3",
+                  type: "book",
+                  title: "Real-Time Rendering",
+                  note: "Akenine-Möller.",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "t4",
+          num: "04",
+          title: "The Senior Engineer Layer",
+          tagline: "What interns and senior projects teach",
+          duration: "ongoing",
+          summary:
+            "Stanford doesn't explicitly teach these. Be deliberate about them.",
+          sections: [
+            {
+              id: "t4-craft",
+              title: "Software engineering craft",
+              items: [
+                {
+                  id: "t4-cr-1",
+                  type: "book",
+                  title: "The Pragmatic Programmer",
+                  note: "Hunt & Thomas.",
+                },
+                {
+                  id: "t4-cr-2",
+                  type: "book",
+                  title: "Code Complete",
+                  note: "McConnell.",
+                },
+                {
+                  id: "t4-cr-3",
+                  type: "book",
+                  title: "A Philosophy of Software Design",
+                  note: "John Ousterhout — Stanford CS professor. Read this.",
+                },
+                {
+                  id: "t4-cr-4",
+                  type: "book",
+                  title: "Designing Data-Intensive Applications",
+                  note: "If you haven't already.",
+                },
+              ],
+            },
+            {
+              id: "t4-sd",
+              title: "System design",
+              items: [
+                {
+                  id: "t4-sd-1",
+                  type: "book",
+                  title: "System Design Interview — Vols 1 & 2",
+                  note: "Alex Xu.",
+                },
+                {
+                  id: "t4-sd-2",
+                  type: "video",
+                  title: "ByteByteGo channel & site",
+                  link: "https://bytebytego.com/",
+                },
+                {
+                  id: "t4-sd-3",
+                  type: "topic",
+                  title: "Read post-mortems",
+                  note: "AWS, Cloudflare, GitHub, Stripe engineering blogs.",
+                },
+              ],
+            },
+            {
+              id: "t4-tools",
+              title: "Testing, debugging, tooling",
+              items: [
+                {
+                  id: "t4-t-1",
+                  type: "topic",
+                  title: "Fluency with a debugger",
+                  note: "gdb / lldb — or your language's equivalent.",
+                },
+                {
+                  id: "t4-t-2",
+                  type: "topic",
+                  title: "Profiling tools",
+                  note: "perf, flamegraphs, language profilers.",
+                },
+                {
+                  id: "t4-t-3",
+                  type: "topic",
+                  title: "Real tests",
+                  note: "Unit, integration, property-based — Hypothesis, QuickCheck.",
+                },
+                {
+                  id: "t4-t-4",
+                  type: "topic",
+                  title: "Git to fluency",
+                  note: "rebase -i, bisect, reflog.",
+                },
+              ],
+            },
+            {
+              id: "t4-read",
+              title: "Reading code",
+              items: [
+                {
+                  id: "t4-r-1",
+                  type: "project",
+                  title: "Read a mature OSS codebase in your track",
+                  note: "SQLite, Redis, Linux subsystem, CPython — your choice.",
+                },
+                {
+                  id: "t4-r-2",
+                  type: "project",
+                  title: "Contribute a patch",
+                  note: "Even a small one.",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "t5",
+          num: "05",
+          title: "Research / Capstone",
+          tagline: "The equivalent of a senior thesis",
+          duration: "3–6 months",
+          summary: "A substantial project that demonstrates mastery.",
+          sections: [
+            {
+              id: "t5-options",
+              title: "Pick one",
+              items: [
+                {
+                  id: "t5-1",
+                  type: "project",
+                  title: "Implement a published paper from scratch",
+                },
+                {
+                  id: "t5-2",
+                  type: "project",
+                  title: "Contribute meaningfully to a serious OSS project",
+                  note: "Not just typo fixes.",
+                },
+                {
+                  id: "t5-3",
+                  type: "project",
+                  title: "Build and deploy a real system with real users",
+                  note: "And measure it.",
+                },
+                {
+                  id: "t5-4",
+                  type: "project",
+                  title: "Write a technical blog series going deep on something hard",
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const TYPE_GLYPH = {
+        course: "CRS",
+        book: "BK",
+        video: "VID",
+        project: "BLD",
+        topic: "TXT",
+      };
+
+      // ——————————————————————————————————————————————————————————
+      // STATE
+      // ——————————————————————————————————————————————————————————
+      const STORAGE_KEY = "stanford-roadmap-v1";
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          completed: {}, // itemId -> true
+          filter: "all", // all | active | completed
+          route: "overview", // overview | t0..t5
+          startedAt: Date.now(),
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function toggleItem(id) {
+        if (state.completed[id]) {
+          delete state.completed[id];
+        } else {
+          state.completed[id] = Date.now();
+        }
+        saveState();
+        render();
+      }
+
+      function setRoute(r) {
+        state.route = r;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function setFilter(f) {
+        state.filter = f;
+        saveState();
+        render();
+      }
+
+      // ——————————————————————————————————————————————————————————
+      // DERIVED
+      // ——————————————————————————————————————————————————————————
+      function tierStats(tier) {
+        let total = 0,
+          done = 0;
+        tier.sections.forEach((s) =>
+          s.items.forEach((i) => {
+            total++;
+            if (state.completed[i.id]) done++;
+          })
+        );
+        return { total, done, pct: total ? done / total : 0 };
+      }
+
+      function globalStats() {
+        let total = 0,
+          done = 0;
+        ROADMAP.forEach((t) =>
+          t.sections.forEach((s) =>
+            s.items.forEach((i) => {
+              total++;
+              if (state.completed[i.id]) done++;
+            })
+          )
+        );
+        return { total, done, pct: total ? done / total : 0 };
+      }
+
+      function currentTier() {
+        // First tier that isn't complete
+        for (const t of ROADMAP) {
+          const s = tierStats(t);
+          if (s.pct < 1) return t;
+        }
+        return ROADMAP[ROADMAP.length - 1];
+      }
+
+      // ——————————————————————————————————————————————————————————
+      // RENDER
+      // ——————————————————————————————————————————————————————————
+      const root = document.getElementById("app");
+
+      function render() {
+        root.innerHTML = shell();
+        wire();
+      }
+
+      function shell() {
+        return `
+          <div class="min-h-screen flex">
+            ${sidebar()}
+            <main class="flex-1 main-col" style="padding: 48px 56px; max-width: 880px;">
+              <div class="view-enter" key="${state.route}">
+                ${routeView()}
+              </div>
+              <footer style="margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--hairline);">
+                <div class="t-caption" style="color: var(--ink-tertiary);">
+                  Self-study · Stanford CS · v1
+                </div>
+              </footer>
+            </main>
+          </div>
+        `;
+      }
+
+      function sidebar() {
+        const g = globalStats();
+        const currentT = currentTier();
+        return `
+          <aside class="sidebar" style="
+            width: 280px;
+            padding: 36px 20px;
+            border-right: 1px solid var(--hairline);
+            position: sticky; top: 0; height: 100vh;
+            display: flex; flex-direction: column; gap: 28px;
+            background: var(--canvas);
+          ">
+            <div>
+              <div class="t-caption" style="color: var(--ink-tertiary); margin-bottom: 10px;">
+                Stanford CS
+              </div>
+              <div class="t-title" style="letter-spacing: -0.015em;">
+                Self-Study Roadmap
+              </div>
+            </div>
+
+            <div>
+              <div class="t-caption" style="color: var(--ink-tertiary); margin-bottom: 10px;">
+                Progress
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px;">
+                <span class="t-mono" style="font-size: 22px; font-weight: 500; color: var(--ink-primary); letter-spacing: -0.02em;">
+                  ${Math.round(g.pct * 100)}
+                </span>
+                <span class="t-mono" style="color: var(--ink-tertiary);">%</span>
+                <span style="flex:1"></span>
+                <span class="t-mono" style="color: var(--ink-tertiary);">
+                  ${g.done}/${g.total}
+                </span>
+              </div>
+              <div class="hairline">
+                <div class="hairline-fill ${g.pct === 1 ? "success" : ""}" style="width: ${g.pct * 100}%"></div>
+              </div>
+            </div>
+
+            <nav style="display: flex; flex-direction: column; gap: 2px;">
+              <div class="nav-link ${state.route === "overview" ? "active" : ""}" data-route="overview">
+                <span class="nav-num">00</span>
+                <span>Overview</span>
+              </div>
+              ${ROADMAP.map((t) => {
+                const s = tierStats(t);
+                const isActive = state.route === t.id;
+                const isDone = s.pct === 1;
+                const isCurrent = t.id === currentT.id;
+                return `
+                  <div class="nav-link ${isActive ? "active" : ""}" data-route="${t.id}">
+                    <span class="nav-num">${t.num}</span>
+                    <span style="flex:1;">${t.title}</span>
+                    <span class="pip ${isDone ? "done" : isCurrent ? "active" : ""}"></span>
+                  </div>
+                `;
+              }).join("")}
+            </nav>
+
+            <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline);">
+              <div class="t-caption" style="color: var(--ink-tertiary); margin-bottom: 8px;">
+                Currently
+              </div>
+              <div class="t-body" style="color: var(--ink-primary); font-weight: 500;">
+                ${currentT.title}
+              </div>
+              <div class="t-mono" style="color: var(--ink-tertiary); margin-top: 2px;">
+                Tier ${currentT.num} · ${currentT.duration}
+              </div>
+            </div>
+          </aside>
+        `;
+      }
+
+      function routeView() {
+        if (state.route === "overview") return overviewView();
+        const tier = ROADMAP.find((t) => t.id === state.route);
+        if (tier) return tierView(tier);
+        return overviewView();
+      }
+
+      // ————— Overview —————
+      function overviewView() {
+        const g = globalStats();
+        const currentT = currentTier();
+        const remainingTiers = ROADMAP.filter((t) => tierStats(t).pct < 1).length;
+
+        // Status headline (one idea per screen)
+        let headline = "Ready to begin.";
+        let subhead = "Start with Tier 0. Prerequisites before the real curriculum.";
+        if (g.done > 0 && g.pct < 1) {
+          headline = `${currentT.title}, in motion.`;
+          subhead = `${remainingTiers} tier${remainingTiers === 1 ? "" : "s"} remaining · ${Math.round(g.pct * 100)}% complete overall.`;
+        } else if (g.pct === 1) {
+          headline = "Complete.";
+          subhead = "You finished the curriculum. Now: ship something.";
+        }
+
+        return `
+          <header style="margin-bottom: 56px;">
+            <div class="t-caption" style="color: var(--ink-tertiary); margin-bottom: 16px;">
+              Overview
+            </div>
+            <h1 class="t-display" style="color: var(--ink-primary); margin-bottom: 12px;">
+              ${headline}
+            </h1>
+            <p class="t-body" style="color: var(--ink-secondary); max-width: 52ch;">
+              ${subhead}
+            </p>
+
+            <div style="margin-top: 32px;">
+              <div class="hairline">
+                <div class="hairline-fill ${g.pct === 1 ? "success" : ""}" style="width: ${g.pct * 100}%"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                <span class="t-mono" style="color: var(--ink-tertiary);">
+                  ${g.done} / ${g.total} items
+                </span>
+                <span class="t-mono" style="color: var(--ink-tertiary);">
+                  ${Math.round(g.pct * 100)}%
+                </span>
+              </div>
+            </div>
+          </header>
+
+          <section style="margin-bottom: 48px;">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px;">
+              <h2 class="t-title" style="color: var(--ink-primary);">The path</h2>
+              <span class="t-caption" style="color: var(--ink-tertiary);">6 tiers</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column;">
+              ${ROADMAP.map((t) => {
+                const s = tierStats(t);
+                const isCurrent = t.id === currentT.id && s.pct < 1;
+                const isDone = s.pct === 1;
+                return `
+                  <div class="row" data-route="${t.id}">
+                    <span class="row-glyph">T${t.num}</span>
+                    <div style="flex: 1; min-width: 0;">
+                      <div style="display: flex; align-items: baseline; gap: 10px;">
+                        <span class="row-title">${t.title}</span>
+                        ${
+                          isDone
+                            ? `<span class="chip chip-success">Done</span>`
+                            : isCurrent
+                              ? `<span class="chip chip-action">In progress</span>`
+                              : ""
+                        }
+                      </div>
+                      <div class="row-meta" style="margin-top: 2px;">
+                        ${t.tagline} · ${t.duration}
+                      </div>
+                      <div class="row-progress">
+                        <div class="row-progress-fill ${isDone ? "done" : s.pct > 0 ? "active" : "pending"}" style="width: ${Math.max(s.pct * 100, s.pct > 0 ? 2 : 0)}%"></div>
+                      </div>
+                    </div>
+                    <div style="text-align: right; min-width: 64px;">
+                      <div class="t-mono" style="color: var(--ink-secondary); font-weight: 500;">
+                        ${s.done}/${s.total}
+                      </div>
+                      <div class="t-mono" style="color: var(--ink-tertiary); font-size: 11px;">
+                        ${Math.round(s.pct * 100)}%
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <section style="margin-bottom: 48px;">
+            <h2 class="t-title" style="color: var(--ink-primary); margin-bottom: 16px;">
+              Ground rules
+            </h2>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              ${[
+                ["Depth > breadth.", "Finishing one book thoroughly beats skimming five."],
+                ["Write code for every topic.", "Reading CS is like reading about swimming."],
+                ["Don't skip math.", "The #1 gap in self-taught engineers."],
+                ["Build projects at every stage.", "Each tier should end with something you built."],
+              ]
+                .map(
+                  ([h, b]) => `
+                <div style="display: flex; gap: 14px; align-items: baseline;">
+                  <span class="pip" style="margin-top: 6px;"></span>
+                  <div>
+                    <span class="t-body" style="font-weight: 600; color: var(--ink-primary);">${h}</span>
+                    <span class="t-body" style="color: var(--ink-secondary);"> ${b}</span>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </section>
+
+          <section>
+            <h2 class="t-title" style="color: var(--ink-primary); margin-bottom: 16px;">
+              The honest truth
+            </h2>
+            <p class="t-body" style="color: var(--ink-secondary); max-width: 62ch; margin-bottom: 12px;">
+              The Stanford name opens doors — peer networks, professor relationships, recruiter pipelines. You can't fully replicate that alone. But you <em style="color: var(--ink-primary); font-style: normal; font-weight: 500;">can</em> replicate the knowledge, and knowledge is 80% of what the degree actually teaches.
+            </p>
+            <p class="t-body" style="color: var(--ink-secondary); max-width: 62ch;">
+              Two to three years of deliberate work through this path will put you ahead of most four-year CS grads.
+              Start with Tier 0 today, not tomorrow.
+            </p>
+          </section>
+        `;
+      }
+
+      // ————— Tier view —————
+      function tierView(tier) {
+        const s = tierStats(tier);
+        const isDone = s.pct === 1;
+
+        // Filter items per segmented control
+        const filtered = tier.sections
+          .map((sec) => ({
+            ...sec,
+            items: sec.items.filter((i) => {
+              if (state.filter === "all") return true;
+              if (state.filter === "completed") return !!state.completed[i.id];
+              if (state.filter === "active") return !state.completed[i.id];
+              return true;
+            }),
+          }))
+          .filter((sec) => sec.items.length > 0);
+
+        // Headline — the answer to "how is this tier going?"
+        let headline, subhead;
+        if (s.done === 0) {
+          headline = "Not started.";
+          subhead = `${s.total} items ahead · ${tier.duration}.`;
+        } else if (isDone) {
+          headline = "Tier complete.";
+          subhead = `All ${s.total} items cleared. Move to the next tier.`;
+        } else {
+          headline = `${s.done} of ${s.total} done.`;
+          subhead = `${s.total - s.done} remaining · ${Math.round(s.pct * 100)}% through this tier.`;
+        }
+
+        return `
+          <header style="margin-bottom: 48px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+              <span class="t-caption" style="color: var(--ink-tertiary);">Tier ${tier.num}</span>
+              <span style="color: var(--ink-quaternary);">·</span>
+              <span class="t-caption" style="color: var(--ink-tertiary);">${tier.title}</span>
+              <span style="color: var(--ink-quaternary);">·</span>
+              <span class="t-caption" style="color: var(--ink-tertiary);">${tier.duration}</span>
+            </div>
+
+            <h1 class="t-display" style="color: var(--ink-primary); margin-bottom: 12px;">
+              ${headline}
+            </h1>
+            <p class="t-body" style="color: var(--ink-secondary); max-width: 52ch;">
+              ${subhead}
+            </p>
+
+            <div style="margin-top: 32px;">
+              <div class="hairline">
+                <div class="hairline-fill ${isDone ? "success" : s.pct > 0 ? "" : ""}" style="width: ${s.pct * 100}%"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                <span class="t-mono" style="color: var(--ink-tertiary);">
+                  ${s.done} / ${s.total} items
+                </span>
+                <span class="t-mono" style="color: var(--ink-tertiary);">
+                  ${Math.round(s.pct * 100)}%
+                </span>
+              </div>
+            </div>
+          </header>
+
+          <div style="margin-bottom: 36px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <div class="seg" role="tablist">
+              ${["all", "active", "completed"]
+                .map(
+                  (f) => `
+                <button
+                  data-filter="${f}"
+                  aria-selected="${state.filter === f}"
+                  role="tab"
+                >${f[0].toUpperCase() + f.slice(1)}</button>
+              `
+                )
+                .join("")}
+            </div>
+            <p class="t-body" style="color: var(--ink-secondary); max-width: 48ch; text-align: right; flex: 1; min-width: 200px;">
+              ${tier.summary}
+            </p>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div style="padding: 48px 0; text-align: center;">
+              <p class="t-body" style="color: var(--ink-tertiary);">Nothing here with this filter.</p>
+            </div>
+          ` : filtered
+            .map(
+              (sec) => `
+            <section style="margin-bottom: 44px;">
+              <div style="margin-bottom: 4px;">
+                <h2 class="t-title" style="color: var(--ink-primary);">${sec.title}</h2>
+                ${sec.note ? `<p class="t-body" style="color: var(--ink-secondary); margin-top: 4px; max-width: 60ch;">${sec.note}</p>` : ""}
+              </div>
+
+              <div style="margin-top: 12px;">
+                ${sec.items
+                  .map((item) => {
+                    const done = !!state.completed[item.id];
+                    const glyph = TYPE_GLYPH[item.type] || "TXT";
+                    return `
+                      <div class="row ${done ? "completed" : ""}" data-item="${item.id}">
+                        <div class="check ${done ? "checked" : ""}" data-check="${item.id}">
+                          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1.5 5 L4 7.5 L8.5 2.5" />
+                          </svg>
+                        </div>
+                        <span class="row-glyph">${glyph}</span>
+                        <div style="flex: 1; min-width: 0;">
+                          <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+                            <span class="row-title" style="${done ? "text-decoration: line-through; text-decoration-color: var(--ink-quaternary); text-decoration-thickness: 1px;" : ""}">${escape(item.title)}</span>
+                            ${
+                              item.link
+                                ? `<a href="${item.link}" class="link" target="_blank" rel="noopener" style="font-size: 12px;" data-stop>↗</a>`
+                                : ""
+                            }
+                          </div>
+                          ${
+                            item.note
+                              ? `<div class="row-meta" style="margin-top: 3px; font-family: Inter, sans-serif; color: var(--ink-secondary);">${escape(item.note)}</div>`
+                              : ""
+                          }
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </section>
+          `
+            )
+            .join("")}
+
+          <div style="margin-top: 48px; display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid var(--hairline);">
+            ${prevTierLink(tier)}
+            ${nextTierLink(tier)}
+          </div>
+        `;
+      }
+
+      function prevTierLink(tier) {
+        const idx = ROADMAP.findIndex((t) => t.id === tier.id);
+        if (idx <= 0)
+          return `<span data-route="overview" class="btn btn-ghost" style="cursor:pointer;">← Overview</span>`;
+        const prev = ROADMAP[idx - 1];
+        return `<span data-route="${prev.id}" class="btn btn-ghost" style="cursor:pointer;">← ${prev.title}</span>`;
+      }
+
+      function nextTierLink(tier) {
+        const idx = ROADMAP.findIndex((t) => t.id === tier.id);
+        if (idx >= ROADMAP.length - 1) return `<span></span>`;
+        const next = ROADMAP[idx + 1];
+        return `<span data-route="${next.id}" class="btn btn-primary" style="cursor:pointer;">${next.title} →</span>`;
+      }
+
+      function escape(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c]);
+      }
+
+      // ——————————————————————————————————————————————————————————
+      // EVENTS
+      // ——————————————————————————————————————————————————————————
+      function wire() {
+        // Navigation
+        document.querySelectorAll("[data-route]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop]")) return;
+            if (e.target.closest("[data-check]")) return;
+            setRoute(el.dataset.route);
+          });
+        });
+
+        // Filter
+        document.querySelectorAll("[data-filter]").forEach((el) => {
+          el.addEventListener("click", () => setFilter(el.dataset.filter));
+        });
+
+        // Check toggles
+        document.querySelectorAll("[data-check]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleItem(el.dataset.check);
+          });
+        });
+
+        // Whole row click toggles item
+        document.querySelectorAll("[data-item]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest("a")) return;
+            if (e.target.closest("[data-check]")) return;
+            toggleItem(el.dataset.item);
+          });
+        });
+
+        // Prevent link clicks from bubbling
+        document.querySelectorAll("[data-stop]").forEach((el) => {
+          el.addEventListener("click", (e) => e.stopPropagation());
+        });
+      }
+
+      render();
+    </script>
+  </body>
+</html>
